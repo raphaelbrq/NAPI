@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NAPπ helps improve indoor comfort with automatic temperature-controlled ventilation.">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>NAPπ — A cooler room, automatically</title>
+  <style>
+    :root {
+      --ink: #18343a;
+      --green: #176b59;
+      --green-dark: #124b43;
+      --mint: #eaf2ec;
+      --paper: #f7f8f4;
+      --white: #fff;
+      --muted: #687b78;
+      --line: #dce5df;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .site-header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -2px;
+    }
+    .brand-mark .pi { color: #5a9c7f; }
+    .brand-tagline {
+      border-left: 1px solid #cbd7d0;
+      padding-left: 15px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a {
+      text-decoration: none;
+      color: #405a59;
+      font-size: 13px;
+    }
+    nav a:hover { color: var(--green); }
+    .hero {
+      background: linear-gradient(110deg, #edf3ed 0%, #f5f7f2 65%, #e5eee7 100%);
+      padding: 88px 0 92px;
+      overflow: hidden;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      gap: 64px;
+      align-items: center;
+    }
+    .eyebrow {
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 2.2px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 650px;
+      margin: 18px 0 22px;
+      font-size: clamp(46px, 6.2vw, 76px);
+      line-height: 1.04;
+      letter-spacing: -4px;
+      font-weight: 750;
+    }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy {
+      max-width: 480px;
+      color: #536966;
+      font-size: 17px;
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 21px;
+      border-radius: 999px;
+      background: var(--green-dark);
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform .2s, background .2s;
+    }
+    .button:hover { background: var(--green); transform: translateY(-2px); }
+    .hero-visual {
+      min-height: 290px;
+      border: 1px solid #d5e1d8;
+      border-radius: 18px;
+      background: rgba(255,255,255,.62);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .visual-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.7px;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+    .airflow-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .airflow-row:last-child { border-bottom: 0; }
+    .airflow-title { font-size: 15px; font-weight: 700; }
+    .airflow-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .airflow-arrow { font-size: 25px; font-weight: 500; }
+    .airflow-arrow.warm { color: #d77b5e; }
+    .airflow-arrow.cool { color: #4f91bd; }
+    .features { padding: 55px 0 60px; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 42px;
+    }
+    .feature { padding-right: 22px; }
+    .feature-icon {
+      width: 42px; height: 42px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: #e2eee6;
+      color: var(--green);
+      font-size: 20px;
+      margin-bottom: 17px;
+    }
+    .feature h3 { font-size: 16px; margin-bottom: 7px; }
+    .feature p { color: var(--muted); font-size: 13px; margin: 0; max-width: 290px; }
+    .section { padding: 78px 0; }
+    .section-heading { max-width: 590px; margin-bottom: 34px; }
+    h2 {
+      font-size: clamp(30px, 4vw, 43px);
+      line-height: 1.15;
+      letter-spacing: -1.8px;
+      margin: 12px 0;
+    }
+    .section-intro { color: var(--muted); max-width: 540px; margin: 0; }
+    .configurator {
+      display: grid;
+      grid-template-columns: 1fr .85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 34px;
+    }
+    .room-value {
+      font-size: 58px;
+      font-weight: 750;
+      letter-spacing: -3px;
+      margin: 20px 0 2px;
+      line-height: 1.1;
+    }
+    .room-value span { font-size: 19px; letter-spacing: 0; color: var(--muted); font-weight: 500; }
+    input[type="range"] {
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 10px;
+      background: #dce7df;
+      margin: 28px 0 12px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 21px; height: 21px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 4px solid white;
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 4px solid white;
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    .range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 34px;
+    }
+    .metric {
+      background: #f3f7f3;
+      border-radius: 10px;
+      padding: 15px;
+    }
+    .metric strong { display: block; font-size: 23px; letter-spacing: -.7px; }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .recommendation {
+      background: var(--green-dark);
+      color: white;
+      border-radius: 16px;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .recommendation .eyebrow { color: #b9d9c6; }
+    .recommendation h3 { font-size: 34px; letter-spacing: -1px; margin: 15px 0 0; }
+    .capacity { font-size: 36px; font-weight: 750; margin: 12px 0; letter-spacing: -1px; }
+    .capacity span { font-size: 14px; font-weight: 500; color: #c6ddd0; letter-spacing: 0; }
+    .recommendation p { color: #d1e1d7; font-size: 13px; margin: 0; }
+    .recommendation-note {
+      border-top: 1px solid #ffffff35;
+      padding-top: 17px;
+      margin-top: 30px;
+      color: #d1e1d7;
+      font-size: 11px;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+    .range-section { background: #fff; }
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+    .product-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 25px;
+      background: white;
+      transition: border .2s, background .2s;
+    }
+    .product-card.active { border: 2px solid var(--green); background: #f5f9f5; padding: 24px; }
+    .product-index { color: var(--muted); font-size: 10px; letter-spacing: 1.5px; font-weight: 700; }
+    .product-card h3 { font-size: 24px; margin: 17px 0 3px; letter-spacing: -.6px; }
+    .product-capacity { color: var(--green); font-weight: 750; font-size: 22px; }
+    .product-card p { color: var(--muted); font-size: 12px; margin: 13px 0 0; }
+    .product-match { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: 1px; min-height: 15px; margin-top: 20px; }
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 22px;
+      max-width: 800px;
+    }
+    .how { background: var(--mint); }
+    .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 55px; align-items: center; }
+    .steps { display: grid; gap: 20px; }
+    .step { display: grid; grid-template-columns: 35px 1fr; gap: 14px; }
+    .step-number {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: white; color: var(--green); font-weight: 750; font-size: 12px;
+    }
+    .step h3 { font-size: 15px; margin: 2px 0 4px; }
+    .step p { color: var(--muted); font-size: 13px; margin: 0; }
+    .how-card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      border: 1px solid #dbe7de;
+    }
+    .how-card .mini-flow {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-top: 22px;
+    }
+    .flow-node {
+      flex: 1; text-align: center; padding: 16px 8px;
+      background: #f2f7f3; border-radius: 10px;
+      font-size: 12px; font-weight: 700;
+    }
+    .flow-node small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+    .flow-arrow { color: var(--green); font-size: 20px; }
+    .site-footer { background: #17383b; color: #e9f1eb; padding: 48px 0 24px; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 38px;
+      padding-bottom: 35px;
+    }
+    .footer-brand { font-size: 30px; font-weight: 800; letter-spacing: -1.5px; }
+    .footer-brand .pi { color: #8fc4a4; }
+    .footer-copy { color: #bfd0c8; font-size: 12px; margin-top: 8px; }
+    .footer-title { font-size: 12px; font-weight: 750; margin-bottom: 12px; }
+    .footer-links { display: grid; gap: 7px; }
+    .footer-links a, .footer-links span {
+      color: #c5d5ce; font-size: 12px; text-decoration: none;
+    }
+    .footer-links a:hover { color: white; text-decoration: underline; }
+    .footer-bottom {
+      border-top: 1px solid #ffffff30;
+      padding-top: 18px;
+      display: flex; justify-content: space-between; gap: 20px;
+      color: #b7c9c1; font-size: 10px;
+    }
+    .legal-disclaimer { color: #b7c9c1; font-size: 10px; margin-top: 18px; max-width: 900px; }
+    @media (max-width: 800px) {
+      nav { gap: 15px; }
+      nav a { font-size: 12px; }
+      .hero-inner, .configurator, .how-grid { grid-template-columns: 1fr; }
+      .hero-inner { gap: 35px; }
+      .hero { padding: 65px 0; }
+      .hero-visual { min-height: 220px; }
+      .feature-grid { gap: 25px; }
+      .product-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 32px, var(--max)); }
+      .site-header { height: auto; min-height: 75px; flex-wrap: wrap; padding: 15px 0; }
+      nav { width: 100%; justify-content: space-between; order: 2; padding-bottom: 8px; }
+      .brand-mark { font-size: 25px; }
+      .brand-tagline { font-size: 10px; }
+      h1 { letter-spacing: -2.5px; }
+      .feature-grid { grid-template-columns: 1fr; gap: 28px; }
+      .feature { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; padding: 0; }
+      .feature-icon { grid-row: span 2; margin: 0; }
+      .feature h3 { margin: 0 0 4px; }
+      .section { padding: 60px 0; }
+      .panel, .recommendation { padding: 25px; }
+      .metrics { gap: 8px; }
+      .metric { padding: 12px; }
+      .metric strong { font-size: 19px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 25px; }
+      .footer-bottom { flex-direction: column; }
+      .how-card .mini-flow { gap: 6px; }
+      .flow-node { padding: 12px 4px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap site-header">
+    <a class="brand" href="#home" aria-label="NAP pi home">
+      <span class="brand-mark">NAP<span class="pi">π</span></span>
+      <span class="brand-tagline">Natural Airflow<br>Provider Inside</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#range">Our range</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-inner">
+        <div>
+          <div class="eyebrow">A smarter way to ventilate</div>
+          <h1>A cooler room.<br><em>Automatically.</em></h1>
+          <p class="hero-copy">
+            NAPπ monitors indoor and outdoor temperatures and controls ventilation
+            automatically, helping reduce heat build-up and make your room more comfortable.
+          </p>
+          <a class="button" href="#configurator">Find your NAPπ <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-visual" aria-label="Simplified airflow explanation">
+          <div class="visual-label">A simple idea: move warm air out</div>
+          <div class="airflow-row">
+            <div>
+              <div class="airflow-title">Warm air extraction</div>
+              <div class="airflow-sub">A fan removes warm air accumulated in the room.</div>
+            </div>
+            <div class="airflow-arrow warm" aria-hidden="true">→</div>
+          </div>
+          <div class="airflow-row">
+            <div>
+              <div class="airflow-title">Cooler outdoor air</div>
+              <div class="airflow-sub">Fresh outdoor air can enter as air is extracted.</div>
+            </div>
+            <div class="airflow-arrow cool" aria-hidden="true">←</div>
+          </div>
+          <div class="airflow-row">
+            <div>
+              <div class="airflow-title">Automatic control</div>
+              <div class="airflow-sub">Ventilation runs when temperature conditions are suitable.</div>
+            </div>
+            <div class="airflow-arrow" style="color:var(--green)" aria-hidden="true">↻</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="wrap feature-grid">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">◷</div>
+          <h3>Effortless operation</h3>
+          <p>Temperature sensors and automatic motor control do the work for you.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌂</div>
+          <h3>More comfortable rooms</h3>
+          <p>Helps reduce accumulated heat and improve comfort during warm periods.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">↗</div>
+          <h3>Ventilate when it makes sense</h3>
+          <p>NAPπ responds to indoor and outdoor temperature conditions instead of running continuously.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="configurator">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow">Find your NAPπ</div>
+          <h2>The right airflow for your room.</h2>
+          <p class="section-intro">Choose your room size and get an indicative recommendation from the NAPπ range.</p>
+        </div>
+
+        <div class="configurator">
+          <div class="panel">
+            <div class="eyebrow">Your room size</div>
+            <div class="room-value"><output id="roomValue" for="roomSlider">24</output> <span>m²</span></div>
+            <input id="roomSlider" type="range" min="5" max="60" step="1" value="24" aria-label="Room area in square metres">
+            <div class="range-labels"><span>5 m²</span><span>60 m²</span></div>
+            <div class="metrics">
+              <div class="metric">
+                <strong id="volumeValue">60</strong>
+                <span>Estimated room volume (m³)</span>
+              </div>
+              <div class="metric">
+                <strong id="airValue">180</strong>
+                <span>Illustrative airflow target (m³/h)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="recommendation" aria-live="polite">
+            <div>
+              <div class="eyebrow">Your recommendation</div>
+              <h3 id="productName">NAPπ L</h3>
+              <div class="capacity"><span id="capacityValue">200</span> <span>m³/h</span></div>
+              <p id="productDescription">Higher airflow capacity for larger spaces.</p>
+            </div>
+            <div class="recommendation-note" id="productStatus">Closest available match</div>
+          </div>
+        </div>
+        <p class="note">
+          Sizing preview only: the estimate currently assumes a 2.5 m ceiling height and
+          3 air changes per hour. Actual ventilation needs depend on the room, installation,
+          pressure losses and applicable requirements. These assumptions and model capacities
+          should be validated before using this tool for a final product recommendation.
+        </p>
+      </div>
+    </section>
+
+    <section class="section range-section" id="range">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow">The NAPπ range</div>
+          <h2>Three sizes. One purpose.</h2>
+          <p class="section-intro">A simple range designed to cover different room sizes and airflow needs.</p>
+        </div>
+        <div class="product-grid">
+          <article class="product-card" id="cardS">
+            <div class="product-index">01 / COMPACT</div>
+            <h3>NAPπ S</h3>
+            <div class="product-capacity">60 m³/h</div>
+            <p>Compact airflow for smaller rooms and personal spaces.</p>
+            <div class="product-match" id="indicatorS"></div>
+          </article>
+          <article class="product-card" id="cardM">
+            <div class="product-index">02 / STANDARD</div>
+            <h3>NAPπ M</h3>
+            <div class="product-capacity">150 m³/h</div>
+            <p>Balanced airflow for everyday indoor ventilation.</p>
+            <div class="product-match" id="indicatorM"></div>
+          </article>
+          <article class="product-card" id="cardL">
+            <div class="product-index">03 / POWER</div>
+            <h3>NAPπ L</h3>
+            <div class="product-capacity">200 m³/h</div>
+            <p>Higher airflow capacity for larger spaces.</p>
+            <div class="product-match" id="indicatorL"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how" id="how-it-works">
+      <div class="wrap how-grid">
+        <div>
+          <div class="eyebrow">How it works</div>
+          <h2>Comfort, without constant adjustments.</h2>
+          <p class="section-intro">NAPπ is designed to make room ventilation straightforward and automatic.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div><h3>It measures temperatures</h3><p>Sensors monitor the conditions indoors and outdoors.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div><h3>It checks whether ventilation is useful</h3><p>The controller compares the measured temperatures against its operating conditions.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div><h3>It switches the fan automatically</h3><p>The motor turns on or off without requiring constant user intervention.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">NAP<span class="pi">π</span></div>
+          <div class="footer-copy">Natural Airflow Provider Inside<br>Designed for better indoor comfort.</div>
+        </div>
+        <div>
+          <div class="footer-title">Legal information</div>
+          <div class="footer-links">
+            <a href="mailto:contact@example.com?subject=Legal%20notice">Legal notice / Impressum</a>
+            <a href="mailto:contact@example.com?subject=Privacy%20policy">Privacy policy</a>
+            <a href="mailto:contact@example.com?subject=Cookie%20information">Cookie information</a>
+            <a href="mailto:contact@example.com?subject=Terms%20and%20conditions">Terms and conditions</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Contact</div>
+          <div class="footer-links">
+            <span>Alex Martin <em>(temporary placeholder)</em></span>
+            <a href="mailto:contact@example.com">contact@example.com</a>
+            <span>Switzerland</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> NAPπ. Draft website.</span>
+        <span>Natural Airflow Provider Inside</span>
+      </div>
+      <p class="legal-disclaimer">
+        Draft only. Replace the placeholder contact details and prepare the applicable
+        legal notices before publication. Do not claim certifications or regulatory
+        compliance unless the product has been assessed and the relevant requirements
+        have actually been met. If this website collects personal data or uses analytics
+        or non-essential cookies, update the privacy and cookie information accordingly.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Product capacities in m³/h. Update these values when the models are finalized.
+    const MODELS = [
+      { id: "S", name: "NAPπ S", capacity: 60, description: "Compact airflow for smaller rooms and personal spaces." },
+      { id: "M", name: "NAPπ M", capacity: 150, description: "Balanced airflow for everyday indoor ventilation." },
+      { id: "L", name: "NAPπ L", capacity: 200, description: "Higher airflow capacity for larger spaces." }
+    ];
+
+    // Illustrative sizing assumptions; validate before using for engineering selection.
+    const CEILING_HEIGHT_M = 2.5;
+    const AIR_CHANGES_PER_HOUR = 3;
+
+    const slider = document.getElementById("roomSlider");
+
+    function updateRecommendation() {
+      const area = Number(slider.value);
+      const volume = area * CEILING_HEIGHT_M;
+      const targetAirflow = volume * AIR_CHANGES_PER_HOUR;
+
+      document.getElementById("roomValue").textContent = area;
+      document.getElementById("volumeValue").textContent = volume.toFixed(0);
+      document.getElementById("airValue").textContent = targetAirflow.toFixed(0);
+
+      const model = MODELS.find(item => item.capacity >= targetAirflow);
+      const selected = model || MODELS[MODELS.length - 1];
+
+      document.getElementById("productName").textContent = selected.name;
+      document.getElementById("capacityValue").textContent = selected.capacity;
+      document.getElementById("productDescription").textContent = model
+        ? selected.description
+        : "No current model fully meets this illustrative airflow target. NAPπ L is the highest-capacity option in the range.";
+      document.getElementById("productStatus").textContent = model
+        ? "Recommended match for this estimate"
+        : "Highest-capacity option — target not met";
+
+      MODELS.forEach(item => {
+        document.getElementById("card" + item.id).classList.remove("active");
+        document.getElementById("indicator" + item.id).textContent = "";
+      });
+
+      document.getElementById("card" + selected.id).classList.add("active");
+      document.getElementById("indicator" + selected.id).textContent = model
+        ? "✓ RECOMMENDED FOR THIS ESTIMATE"
+        : "HIGHEST-CAPACITY OPTION";
+    }
+
+    slider.addEventListener("input", updateRecommendation);
+    document.getElementById("year").textContent = new Date().getFullYear();
+    updateRecommendation();
+  </script>
+</body>
+</html>

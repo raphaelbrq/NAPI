@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="NAπ helps improve indoor comfort with automatic temperature-controlled ventilation.">
-  <meta name="theme-color" content="#f5f7f3">
-  <title>NAπ — A cooler room, automatically</title>
+  <meta name="description" content="NAπ compares the heat held by indoor and outdoor air, temperature and humidity together, and runs the fan when outdoor air can cool your room.">
+  <meta name="theme-color" content="#f6f8f7">
+  <meta property="og:title" content="NAπ: a cooler room, automatically">
+  <meta property="og:description" content="Automatic ventilation that looks at temperature and humidity, indoors and outdoors.">
+  <meta property="og:type" content="website">
+  <title>NAπ: a cooler room, automatically</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1030 60 640 520' fill='none' stroke-linecap='round' stroke-width='78'%3E%3Cpath d='M1197 150V499' stroke='%232a9a97'/%3E%3Cpath d='M1473 140V410C1473 490 1510 525 1584 513' stroke='%23f07c22'/%3E%3Cpath d='M1102 133H1567' stroke='%2320303e'/%3E%3C/svg%3E">
   <style>
     :root {
-      --ink: #18343a;
-      --green: #176b59;
-      --green-dark: #124b43;
-      --mint: #eaf2ec;
-      --paper: #f7f8f4;
-      --white: #fff;
-      --muted: #687b78;
-      --line: #dce5df;
-      --max: 1160px;
+      --ink: #20303e;          /* navy of the logo */
+      --text: #475866;
+      --teal: #17716f;         /* logo teal, darkened for text and buttons */
+      --teal-dark: #124f50;
+      --cool: #1f8a87;
+      --warm: #d9660f;
+      --mint: #e8f2f0;
+      --paper: #f6f8f7;
+      --line: #d9e3e1;
+      --max: 1140px;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -24,512 +29,375 @@
       margin: 0;
       color: var(--ink);
       background: var(--paper);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
       line-height: 1.6;
     }
+    h1, h2, h3, p, figure { margin: 0; }
     a { color: inherit; }
-    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
-    .site-header {
-      height: 82px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 28px;
+    :focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; border-radius: 4px; }
+    section[id] { scroll-margin-top: 72px; }
+    .wrap { width: min(var(--max), 100% - 48px); margin-inline: auto; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus { left: 16px; top: 12px; z-index: 20; background: #fff; padding: 10px 16px; }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 10; background: rgba(246, 248, 247, .96); border-bottom: 1px solid var(--line); }
+    .site-header .wrap { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 16px; text-decoration: none; }
+    .logo { display: block; height: 36px; width: 106px; }
+    .brand-tagline { border-left: 1px solid #c3d0ce; padding-left: 16px; color: var(--text); font-size: 13px; line-height: 1.35; }
+    nav { display: flex; gap: 26px; }
+    nav a { text-decoration: none; color: var(--text); font-size: 15px; padding: 8px 0; white-space: nowrap; }
+    nav a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 5px; }
+
+    /* Shared */
+    .section { padding: 84px 0; }
+    .white { background: #fff; }
+    .mint { background: var(--mint); }
+    h1 { font-size: clamp(42px, 6vw, 70px); line-height: 1.05; letter-spacing: -.04em; font-weight: 750; text-wrap: balance; }
+    h1 em { color: var(--teal); font-style: normal; }
+    h2 { font-size: clamp(29px, 3.8vw, 41px); line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
+    h3 { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
+    .heading { max-width: 660px; margin-bottom: 38px; }
+    .heading p { color: var(--text); font-size: 17px; margin-top: 14px; }
+    .muted { color: var(--text); }
+    .small { color: var(--text); font-size: 14px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 30px; }
+    .button { display: inline-block; padding: 13px 24px; border-radius: 999px; background: var(--teal-dark); color: #fff; text-decoration: none; font-weight: 650; }
+    .button:hover { background: var(--teal); }
+    .button.plain { background: none; color: var(--teal-dark); box-shadow: inset 0 0 0 1.5px var(--teal-dark); }
+    .button.plain:hover { background: #fff; }
+
+    /* Hero */
+    .hero { background: linear-gradient(110deg, #e6f1ef, #f6f8f7 60%, #fbefe4); padding: 76px 0 84px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 60px; align-items: center; }
+    .hero-copy { max-width: 510px; color: var(--text); font-size: 18px; line-height: 1.7; margin: 24px 0 32px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .room svg { display: block; width: 100%; height: auto; }
+    .flow { stroke-dasharray: 12 10; animation: flow 1.6s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -22; } }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .steps li { counter-increment: step; border-top: 3px solid var(--teal); padding-top: 18px; }
+    .steps h3::before { content: counter(step) ". "; color: var(--teal); }
+    .steps p { color: var(--text); margin-top: 8px; }
+    .why { margin-top: 52px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
+    .why p { color: var(--text); margin-top: 10px; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+    thead th { font-size: 14px; color: var(--text); font-weight: 600; }
+    tbody tr:last-child > * { border-bottom: 0; }
+
+    /* Simulator */
+    .simulator { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .presets button { font: inherit; font-size: 15px; color: var(--ink); background: #fff; border: 1px solid #b9cbc8; border-radius: 999px; padding: 8px 17px; cursor: pointer; }
+    .presets button:hover { border-color: var(--teal); }
+    .presets button[aria-pressed="true"] { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+    .airs { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+    .airs fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .airs legend { font-weight: 700; font-size: 19px; padding: 0; }
+    .control { margin-top: 20px; }
+    .control label { display: flex; justify-content: space-between; align-items: baseline; color: var(--text); font-size: 15px; }
+    .control output { color: var(--ink); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+    input[type="range"] { display: block; width: 100%; height: 28px; margin: 4px 0 0; accent-color: var(--teal); cursor: pointer; }
+    .heat { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; color: var(--text); font-size: 15px; }
+    .heat strong { display: block; color: var(--ink); font-size: 24px; font-variant-numeric: tabular-nums; }
+    .verdict { color: #fff; background: #43535f; border-radius: 14px; padding: 30px; display: flex; flex-direction: column; gap: 14px; }
+    .verdict.on { background: var(--teal-dark); }
+    .verdict h3 { font-size: 32px; letter-spacing: -.02em; }
+    .verdict p { color: #e6eeee; }
+    .verdict .difference { font-weight: 650; color: #fff; }
+    .verdict .running { border-top: 1px solid rgba(255, 255, 255, .28); margin-top: auto; padding-top: 16px; font-size: 15px; }
+
+    /* Results */
+    .results { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 44px; align-items: start; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 6px 0 10px; font-size: 15px; color: var(--text); }
+    .legend span::before { content: ""; display: inline-block; width: 22px; height: 3px; border-radius: 2px; background: var(--key); vertical-align: middle; margin-right: 8px; }
+    .chart { position: relative; }
+    .chart svg { display: block; width: 100%; touch-action: pan-y; }
+    .chart text { font-size: 13px; fill: var(--text); }
+    .chart .end { font-size: 15px; font-weight: 700; fill: var(--ink); }
+    .tip { position: absolute; top: 0; pointer-events: none; background: #fff; border: 1px solid #b9cbc8; border-radius: 8px; padding: 8px 12px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(32, 48, 62, .12); }
+    .tip div::before { content: ""; display: inline-block; width: 14px; height: 3px; background: var(--key); vertical-align: middle; margin-right: 7px; }
+    .tip .when { color: var(--text); }
+    .tip .when::before { display: none; }
+    .facts { display: grid; gap: 24px; }
+    .facts strong { display: block; font-size: 36px; line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .facts p { color: var(--text); font-size: 15px; }
+    details { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; padding: 16px 0; font-weight: 650; }
+    summary:hover { color: var(--teal); }
+    details > :last-child { margin-bottom: 20px; }
+    .results details { margin-top: 18px; }
+
+    /* Device */
+    .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .parts p { color: var(--text); margin-top: 8px; }
+
+    /* Range */
+    .sizer { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; margin-bottom: 20px; }
+    .sizer .control:first-child { margin-top: 0; }
+    .sizer select { font: inherit; font-weight: 650; color: var(--ink); background: #fff; border: 1px solid #b9cbc8; border-radius: 8px; padding: 6px 10px; }
+    .answer strong { display: block; font-size: 32px; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 8px; }
+    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .product { border: 1px solid var(--line); border-radius: 14px; padding: 24px; background: #fff; }
+    .product.active { box-shadow: 0 0 0 1px var(--teal); border-color: var(--teal); background: #f4faf9; }
+    .product h3 { font-size: 24px; }
+    .product .capacity { color: var(--teal); font-weight: 700; font-size: 21px; }
+    .product p { color: var(--text); margin-top: 6px; font-size: 15px; }
+    .product .match { color: var(--teal); font-weight: 700; min-height: 24px; }
+
+    .faq { max-width: 780px; }
+    .faq .heading { margin-bottom: 24px; }
+    .faq details p { color: var(--text); }
+    .faq details:last-child { border-bottom: 1px solid var(--line); }
+
+    /* Footer */
+    .site-footer { background: var(--ink); color: #fff; padding: 52px 0 28px; }
+    .site-footer .columns { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 40px; }
+    .site-footer h2 { font-size: 16px; letter-spacing: 0; margin-bottom: 8px; }
+    .site-footer p { color: #cbd6dc; font-size: 15px; }
+    .site-footer a { text-underline-offset: 3px; }
+    .site-footer .logo { margin-bottom: 14px; }
+    .site-footer .copyright { border-top: 1px solid rgba(255, 255, 255, .2); margin-top: 36px; padding-top: 18px; }
+
+    @media (max-width: 900px) {
+      .hero .wrap, .simulator, .results, .why { grid-template-columns: minmax(0, 1fr); }
+      .hero .wrap { gap: 44px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .facts .small { grid-column: 1 / -1; }
+      .brand-tagline { display: none; }
     }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 15px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .brand-mark {
-      font-size: 29px;
-      font-weight: 800;
-      letter-spacing: -2px;
-    }
-    .brand-mark .pi { color: #5a9c7f; }
-    .brand-tagline {
-      border-left: 1px solid #cbd7d0;
-      padding-left: 15px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.35;
-    }
-    nav { display: flex; align-items: center; gap: 28px; }
-    nav a {
-      text-decoration: none;
-      color: #405a59;
-      font-size: 13px;
-    }
-    nav a:hover { color: var(--green); }
-    .hero {
-      background: linear-gradient(110deg, #edf3ed 0%, #f5f7f2 65%, #e5eee7 100%);
-      padding: 88px 0 92px;
-      overflow: hidden;
-    }
-    .hero-inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
-      gap: 64px;
-      align-items: center;
-    }
-    .eyebrow {
-      color: var(--green);
-      text-transform: uppercase;
-      letter-spacing: 2.2px;
-      font-size: 11px;
-      font-weight: 750;
-    }
-    h1, h2, h3, p { margin-top: 0; }
-    h1 {
-      max-width: 650px;
-      margin: 18px 0 22px;
-      font-size: clamp(46px, 6.2vw, 76px);
-      line-height: 1.04;
-      letter-spacing: -4px;
-      font-weight: 750;
-    }
-    h1 em { color: var(--green); font-style: normal; }
-    .hero-copy {
-      max-width: 480px;
-      color: #536966;
-      font-size: 17px;
-      line-height: 1.8;
-      margin-bottom: 30px;
-    }
-    .button {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 21px;
-      border-radius: 999px;
-      background: var(--green-dark);
-      color: white;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      transition: transform .2s, background .2s;
-    }
-    .button:hover { background: var(--green); transform: translateY(-2px); }
-    .hero-visual {
-      min-height: 290px;
-      border: 1px solid #d5e1d8;
-      border-radius: 18px;
-      background: rgba(255,255,255,.62);
-      padding: 30px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-    }
-    .visual-label {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1.7px;
-      font-weight: 700;
-      margin-bottom: 22px;
-    }
-    .airflow-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 18px;
-      align-items: center;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .airflow-row:last-child { border-bottom: 0; }
-    .airflow-title { font-size: 15px; font-weight: 700; }
-    .airflow-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
-    .airflow-arrow { font-size: 25px; font-weight: 500; }
-    .airflow-arrow.warm { color: #d77b5e; }
-    .airflow-arrow.cool { color: #4f91bd; }
-    .features { padding: 55px 0 60px; }
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 42px;
-    }
-    .feature { padding-right: 22px; }
-    .feature-icon {
-      width: 42px; height: 42px;
-      display: grid; place-items: center;
-      border-radius: 50%;
-      background: #e2eee6;
-      color: var(--green);
-      font-size: 20px;
-      margin-bottom: 17px;
-    }
-    .feature h3 { font-size: 16px; margin-bottom: 7px; }
-    .feature p { color: var(--muted); font-size: 13px; margin: 0; max-width: 290px; }
-    .section { padding: 78px 0; }
-    .section-heading { max-width: 590px; margin-bottom: 34px; }
-    h2 {
-      font-size: clamp(30px, 4vw, 43px);
-      line-height: 1.15;
-      letter-spacing: -1.8px;
-      margin: 12px 0;
-    }
-    .section-intro { color: var(--muted); max-width: 540px; margin: 0; }
-    .configurator {
-      display: grid;
-      grid-template-columns: 1fr .85fr;
-      gap: 22px;
-      align-items: stretch;
-    }
-    .panel {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 34px;
-    }
-    .room-value {
-      font-size: 58px;
-      font-weight: 750;
-      letter-spacing: -3px;
-      margin: 20px 0 2px;
-      line-height: 1.1;
-    }
-    .room-value span { font-size: 19px; letter-spacing: 0; color: var(--muted); font-weight: 500; }
-    input[type="range"] {
-      appearance: none;
-      width: 100%;
-      height: 5px;
-      border-radius: 10px;
-      background: #dce7df;
-      margin: 28px 0 12px;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      appearance: none;
-      width: 21px; height: 21px;
-      border-radius: 50%;
-      background: var(--green);
-      border: 4px solid white;
-      box-shadow: 0 0 0 1px var(--green);
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 14px; height: 14px;
-      border-radius: 50%;
-      background: var(--green);
-      border: 4px solid white;
-      box-shadow: 0 0 0 1px var(--green);
-    }
-    .range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
-    .metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 34px;
-    }
-    .metric {
-      background: #f3f7f3;
-      border-radius: 10px;
-      padding: 15px;
-    }
-    .metric strong { display: block; font-size: 23px; letter-spacing: -.7px; }
-    .metric span { color: var(--muted); font-size: 11px; }
-    .recommendation {
-      background: var(--green-dark);
-      color: white;
-      border-radius: 16px;
-      padding: 34px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .recommendation .eyebrow { color: #b9d9c6; }
-    .recommendation h3 { font-size: 34px; letter-spacing: -1px; margin: 15px 0 0; }
-    .capacity { font-size: 36px; font-weight: 750; margin: 12px 0; letter-spacing: -1px; }
-    .capacity span { font-size: 14px; font-weight: 500; color: #c6ddd0; letter-spacing: 0; }
-    .recommendation p { color: #d1e1d7; font-size: 13px; margin: 0; }
-    .recommendation-note {
-      border-top: 1px solid #ffffff35;
-      padding-top: 17px;
-      margin-top: 30px;
-      color: #d1e1d7;
-      font-size: 11px;
-      letter-spacing: .7px;
-      text-transform: uppercase;
-    }
-    .range-section { background: #fff; }
-    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
-    .product-card {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 25px;
-      background: white;
-      transition: border .2s, background .2s;
-    }
-    .product-card.active { border: 2px solid var(--green); background: #f5f9f5; padding: 24px; }
-    .product-index { color: var(--muted); font-size: 10px; letter-spacing: 1.5px; font-weight: 700; }
-    .product-card h3 { font-size: 24px; margin: 17px 0 3px; letter-spacing: -.6px; }
-    .product-capacity { color: var(--green); font-weight: 750; font-size: 22px; }
-    .product-card p { color: var(--muted); font-size: 12px; margin: 13px 0 0; }
-    .product-match { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: 1px; min-height: 15px; margin-top: 20px; }
-    .note {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 22px;
-      max-width: 800px;
-    }
-    .how { background: var(--mint); }
-    .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 55px; align-items: center; }
-    .steps { display: grid; gap: 20px; }
-    .step { display: grid; grid-template-columns: 35px 1fr; gap: 14px; }
-    .step-number {
-      width: 32px; height: 32px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: white; color: var(--green); font-weight: 750; font-size: 12px;
-    }
-    .step h3 { font-size: 15px; margin: 2px 0 4px; }
-    .step p { color: var(--muted); font-size: 13px; margin: 0; }
-    .how-card {
-      background: white;
-      border-radius: 16px;
-      padding: 30px;
-      border: 1px solid #dbe7de;
-    }
-    .how-card .mini-flow {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; margin-top: 22px;
-    }
-    .flow-node {
-      flex: 1; text-align: center; padding: 16px 8px;
-      background: #f2f7f3; border-radius: 10px;
-      font-size: 12px; font-weight: 700;
-    }
-    .flow-node small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
-    .flow-arrow { color: var(--green); font-size: 20px; }
-    .site-footer { background: #17383b; color: #e9f1eb; padding: 48px 0 24px; }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 1fr;
-      gap: 38px;
-      padding-bottom: 35px;
-    }
-    .footer-brand { font-size: 30px; font-weight: 800; letter-spacing: -1.5px; }
-    .footer-brand .pi { color: #8fc4a4; }
-    .footer-copy { color: #bfd0c8; font-size: 12px; margin-top: 8px; }
-    .footer-title { font-size: 12px; font-weight: 750; margin-bottom: 12px; }
-    .footer-links { display: grid; gap: 7px; }
-    .footer-links a, .footer-links span {
-      color: #c5d5ce; font-size: 12px; text-decoration: none;
-    }
-    .footer-links a:hover { color: white; text-decoration: underline; }
-    .footer-bottom {
-      border-top: 1px solid #ffffff30;
-      padding-top: 18px;
-      display: flex; justify-content: space-between; gap: 20px;
-      color: #b7c9c1; font-size: 10px;
-    }
-    .legal-disclaimer { color: #b7c9c1; font-size: 10px; margin-top: 18px; max-width: 900px; }
-    @media (max-width: 800px) {
-      nav { gap: 15px; }
-      nav a { font-size: 12px; }
-      .hero-inner, .configurator, .how-grid { grid-template-columns: 1fr; }
-      .hero-inner { gap: 35px; }
-      .hero { padding: 65px 0; }
-      .hero-visual { min-height: 220px; }
-      .feature-grid { gap: 25px; }
-      .product-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 560px) {
-      .wrap { width: min(100% - 32px, var(--max)); }
-      .site-header { height: auto; min-height: 75px; flex-wrap: wrap; padding: 15px 0; }
-      nav { width: 100%; justify-content: space-between; order: 2; padding-bottom: 8px; }
-      .brand-mark { font-size: 25px; }
-      .brand-tagline { font-size: 10px; }
-      h1 { letter-spacing: -2.5px; }
-      .feature-grid { grid-template-columns: 1fr; gap: 28px; }
-      .feature { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; padding: 0; }
-      .feature-icon { grid-row: span 2; margin: 0; }
-      .feature h3 { margin: 0 0 4px; }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 36px); }
       .section { padding: 60px 0; }
-      .panel, .recommendation { padding: 25px; }
-      .metrics { gap: 8px; }
-      .metric { padding: 12px; }
-      .metric strong { font-size: 19px; }
-      .footer-grid { grid-template-columns: 1fr; gap: 25px; }
-      .footer-bottom { flex-direction: column; }
-      .how-card .mini-flow { gap: 6px; }
-      .flow-node { padding: 12px 4px; font-size: 10px; }
+      .hero { padding: 48px 0 56px; }
+      .site-header { position: static; }
+      .site-header .wrap { flex-wrap: wrap; gap: 4px 20px; padding: 14px 0 8px; }
+      nav { width: 100%; flex-wrap: wrap; gap: 0 14px; }
+      nav a { font-size: 14px; }
+      section[id] { scroll-margin-top: 0; }
+      .steps, .parts, .products, .sizer, .facts, .site-footer .columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .products { gap: 14px; }
+      .card, .verdict { padding: 22px; }
+      .airs { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      th, td { padding: 10px 6px; font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .flow { animation: none; }
     }
   </style>
 </head>
 <body>
-  <header class="wrap site-header">
-    <a class="brand" href="#home" aria-label="NApi home">
-      <span class="brand-mark">NA<span class="pi">π</span></span>
-      <span class="brand-tagline">Natural Airflow<br>Provider Inside</span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="#home">Home</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="#range">Our range</a>
-      <a href="#contact">Contact</a>
-    </nav>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 1800 611" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="currentColor" stroke-width="82"><path d="M43 499V99L353 499V99"/><path d="M473 499L629 99L784 499M530 392H727"/></g>
+      <path d="M1025 22Q879 306 1025 590M1705 22Q1851 306 1705 590" stroke="#7d8b95" stroke-width="40"/>
+      <path d="M1197 150V499" stroke="#2a9a97" stroke-width="78"/>
+      <path d="M1473 140V410C1473 490 1510 525 1584 513" stroke="#f07c22" stroke-width="78"/>
+      <path d="M1102 133H1567" stroke="currentColor" stroke-width="77"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#home" aria-label="NAπ home">
+        <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="brand-tagline">Natural Airflow<br>Provider Inside</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#try">Try it</a>
+        <a href="#results">Results</a>
+        <a href="#range">Our range</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero" id="home">
-      <div class="wrap hero-inner">
-        <div>
-          <div class="eyebrow">A smarter way to ventilate</div>
-          <h1>A cooler room.<br><em>Automatically.</em></h1>
-          <p class="hero-copy">
-            NAπ monitors indoor and outdoor temperatures and controls ventilation
-            automatically, helping reduce heat build-up and make your room more comfortable.
-          </p>
-          <a class="button" href="#configurator">Find your NAπ <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="hero-visual" aria-label="Simplified airflow explanation">
-          <div class="visual-label">A simple idea: move warm air out</div>
-          <div class="airflow-row">
-            <div>
-              <div class="airflow-title">Warm air extraction</div>
-              <div class="airflow-sub">A fan removes warm air accumulated in the room.</div>
-            </div>
-            <div class="airflow-arrow warm" aria-hidden="true">→</div>
-          </div>
-          <div class="airflow-row">
-            <div>
-              <div class="airflow-title">Cooler outdoor air</div>
-              <div class="airflow-sub">Fresh outdoor air can enter as air is extracted.</div>
-            </div>
-            <div class="airflow-arrow cool" aria-hidden="true">←</div>
-          </div>
-          <div class="airflow-row">
-            <div>
-              <div class="airflow-title">Automatic control</div>
-              <div class="airflow-sub">Ventilation runs when temperature conditions are suitable.</div>
-            </div>
-            <div class="airflow-arrow" style="color:var(--green)" aria-hidden="true">↻</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="features">
-      <div class="wrap feature-grid">
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">◷</div>
-          <h3>Effortless operation</h3>
-          <p>Temperature sensors and automatic motor control do the work for you.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">⌂</div>
-          <h3>More comfortable rooms</h3>
-          <p>Helps reduce accumulated heat and improve comfort during warm periods.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">↗</div>
-          <h3>Ventilate when it makes sense</h3>
-          <p>NAπ responds to indoor and outdoor temperature conditions instead of running continuously.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="configurator">
       <div class="wrap">
-        <div class="section-heading">
-          <div class="eyebrow">Find your NAπ</div>
-          <h2>The right airflow for your room.</h2>
-          <p class="section-intro">Choose your room size and get an indicative recommendation from the NAπ range.</p>
-        </div>
-
-        <div class="configurator">
-          <div class="panel">
-            <div class="eyebrow">Your room size</div>
-            <div class="room-value"><output id="roomValue" for="roomSlider">24</output> <span>m²</span></div>
-            <input id="roomSlider" type="range" min="5" max="60" step="1" value="24" aria-label="Room area in square metres">
-            <div class="range-labels"><span>5 m²</span><span>60 m²</span></div>
-            <div class="metrics">
-              <div class="metric">
-                <strong id="volumeValue">60</strong>
-                <span>Estimated room volume (m³)</span>
-              </div>
-              <div class="metric">
-                <strong id="airValue">180</strong>
-                <span>Illustrative airflow target (m³/h)</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="recommendation" aria-live="polite">
-            <div>
-              <div class="eyebrow">Your recommendation</div>
-              <h3 id="productName">NAπ L</h3>
-              <div class="capacity"><span id="capacityValue">200</span> <span>m³/h</span></div>
-              <p id="productDescription">Higher airflow capacity for larger spaces.</p>
-            </div>
-            <div class="recommendation-note" id="productStatus">Closest available match</div>
-          </div>
-        </div>
-        <p class="note">
-          Sizing preview only: the estimate currently assumes a 2.5 m ceiling height and
-          3 air changes per hour. Actual ventilation needs depend on the room, installation,
-          pressure losses and applicable requirements. These assumptions and model capacities
-          should be validated before using this tool for a final product recommendation.
-        </p>
-      </div>
-    </section>
-
-    <section class="section range-section" id="range">
-      <div class="wrap">
-        <div class="section-heading">
-          <div class="eyebrow">The NAπ range</div>
-          <h2>Three sizes. One purpose.</h2>
-          <p class="section-intro">A simple range designed to cover different room sizes and airflow needs.</p>
-        </div>
-        <div class="product-grid">
-          <article class="product-card" id="cardS">
-            <div class="product-index">01 / COMPACT</div>
-            <h3>NAπ S</h3>
-            <div class="product-capacity">60 m³/h</div>
-            <p>Compact airflow for smaller rooms and personal spaces.</p>
-            <div class="product-match" id="indicatorS"></div>
-          </article>
-          <article class="product-card" id="cardM">
-            <div class="product-index">02 / STANDARD</div>
-            <h3>NAπ M</h3>
-            <div class="product-capacity">150 m³/h</div>
-            <p>Balanced airflow for everyday indoor ventilation.</p>
-            <div class="product-match" id="indicatorM"></div>
-          </article>
-          <article class="product-card" id="cardL">
-            <div class="product-index">03 / POWER</div>
-            <h3>NAπ L</h3>
-            <div class="product-capacity">200 m³/h</div>
-            <p>Higher airflow capacity for larger spaces.</p>
-            <div class="product-match" id="indicatorL"></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section how" id="how-it-works">
-      <div class="wrap how-grid">
         <div>
-          <div class="eyebrow">How it works</div>
-          <h2>Comfort, without constant adjustments.</h2>
-          <p class="section-intro">NAπ is designed to make room ventilation straightforward and automatic.</p>
+          <h1>A cooler room. <em>Automatically.</em></h1>
+          <p class="hero-copy">NAπ compares the air in your room with the air outside, temperature and humidity together. When the outdoor air can take heat away, it runs the fan for you.</p>
+          <div class="actions">
+            <a class="button" href="#try">See when it runs</a>
+            <a class="button plain" href="#range">Find your size</a>
+          </div>
         </div>
-        <div class="steps">
-          <div class="step">
-            <div class="step-number">1</div>
-            <div><h3>It measures temperatures</h3><p>Sensors monitor the conditions indoors and outdoors.</p></div>
+        <div class="room">
+          <svg viewBox="30 30 480 320" role="img" aria-label="A room: the fan pushes warm air out near the ceiling while cooler outdoor air enters near the floor.">
+            <defs>
+              <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbdcc2"/><stop offset="1" stop-color="#d5ebe9"/></linearGradient>
+              <marker id="warm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9z" fill="#d9660f"/></marker>
+              <marker id="cool" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9z" fill="#1f8a87"/></marker>
+            </defs>
+            <rect x="40" y="40" width="330" height="300" rx="10" fill="url(#air)" stroke="#20303e" stroke-width="6"/>
+            <path d="M370 254V310" stroke="#f8f4ee" stroke-width="10"/>
+            <path class="flow" d="M70 108H480" stroke="#d9660f" stroke-width="6" fill="none" marker-end="url(#warm)"/>
+            <path class="flow" d="M492 282H90" stroke="#1f8a87" stroke-width="6" fill="none" marker-end="url(#cool)"/>
+            <circle cx="370" cy="108" r="33" fill="#fff" stroke="#20303e" stroke-width="5"/>
+            <g fill="#20303e"><ellipse cx="370" cy="94" rx="7" ry="13"/><ellipse cx="370" cy="94" rx="7" ry="13" transform="rotate(120 370 108)"/><ellipse cx="370" cy="94" rx="7" ry="13" transform="rotate(240 370 108)"/></g>
+            <g font-size="19" font-weight="650" fill="#20303e">
+              <text x="66" y="86">Warm air out</text>
+              <text x="66" y="260">Cooler air in</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section white" id="how-it-works">
+      <div class="wrap">
+        <div class="heading">
+          <h2>It decides on heat, not just temperature</h2>
+          <p>Humid air holds more heat than dry air at the same temperature. NAπ takes both into account before it moves any air.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>It measures</h3><p>Sensors read temperature and humidity, indoors and outdoors. The main unit also measures indoor CO₂.</p></li>
+          <li><h3>It compares</h3><p>NAπ calculates the total heat held by each kilogram of air, called enthalpy, on both sides of the wall.</p></li>
+          <li><h3>It acts</h3><p>The fan starts when the indoor air clearly holds more heat. It stops when outdoor air no longer helps.</p></li>
+        </ol>
+        <div class="why">
+          <div>
+            <h3>Cooler outside does not always mean better</h3>
+            <p>Here the outdoor air is one degree cooler, but so humid that it carries more heat. A control based on temperature alone could bring it in. NAπ leaves the fan off.</p>
           </div>
-          <div class="step">
-            <div class="step-number">2</div>
-            <div><h3>It checks whether ventilation is useful</h3><p>The controller compares the measured temperatures against its operating conditions.</p></div>
+          <table>
+            <thead><tr><th scope="col">Air</th><th scope="col">Temperature</th><th scope="col">Humidity</th><th scope="col">Heat held</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Indoor</th><td>26 °C</td><td>50 %</td><td>52.9 kJ/kg</td></tr>
+              <tr><th scope="row">Outdoor</th><td>25 °C</td><td>70 %</td><td><strong>60.5 kJ/kg</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section mint" id="try">
+      <div class="wrap">
+        <div class="heading">
+          <h2>Would the fan start?</h2>
+          <p>Set the conditions and see what AUTO mode decides. This uses the same calculation as our main unit.</p>
+        </div>
+        <div class="presets" role="group" aria-label="Example conditions">
+          <button type="button" data-values="27,50,20,60">Summer evening</button>
+          <button type="button" data-values="26,50,25,70">Cooler but humid</button>
+          <button type="button" data-values="25,50,32,40">Hot afternoon</button>
+        </div>
+        <div class="simulator">
+          <div class="card airs">
+            <fieldset>
+              <legend>Indoor air</legend>
+              <div class="control"><label for="inT">Temperature <output id="inTv" for="inT"></output></label><input id="inT" type="range" min="15" max="35" step="0.5" value="27"></div>
+              <div class="control"><label for="inH">Humidity <output id="inHv" for="inH"></output></label><input id="inH" type="range" min="20" max="90" value="50"></div>
+              <p class="heat">Heat held <strong id="inE"></strong></p>
+            </fieldset>
+            <fieldset>
+              <legend>Outdoor air</legend>
+              <div class="control"><label for="outT">Temperature <output id="outTv" for="outT"></output></label><input id="outT" type="range" min="5" max="40" step="0.5" value="20"></div>
+              <div class="control"><label for="outH">Humidity <output id="outHv" for="outH"></output></label><input id="outH" type="range" min="20" max="100" value="60"></div>
+              <p class="heat">Heat held <strong id="outE"></strong></p>
+            </fieldset>
           </div>
-          <div class="step">
-            <div class="step-number">3</div>
-            <div><h3>It switches the fan automatically</h3><p>The motor turns on or off without requiring constant user intervention.</p></div>
+          <div class="verdict">
+            <h3 id="verdictTitle" aria-live="polite"></h3>
+            <p class="difference" id="difference"></p>
+            <p id="verdictText"></p>
+            <p class="running" id="running"></p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section white" id="results">
+      <div class="wrap">
+        <div class="heading">
+          <h2>Twice the temperature drop in our room test</h2>
+          <p>We ran our prototype in a real room for 30 minutes with the fan off, then for 30 minutes with the fan on. Both tests started at 24.8 °C.</p>
+        </div>
+        <div class="results">
+          <figure>
+            <figcaption><h3>Indoor temperature (°C)</h3></figcaption>
+            <div class="legend" aria-hidden="true"><span style="--key:var(--warm)">Fan off</span><span style="--key:var(--cool)">Fan on</span></div>
+            <div class="chart" id="chart" tabindex="0" role="img" aria-label="Line chart. With the fan off, the room went from 24.8 to 23.2 °C in 30 minutes. With the fan on, it went from 24.8 to 21.5 °C. The values are in the table below."></div>
+            <details>
+              <summary>Show the values in a table</summary>
+              <table><thead><tr><th scope="col">Time</th><th scope="col">Fan off</th><th scope="col">Fan on</th></tr></thead><tbody id="chartTable"></tbody></table>
+            </details>
+          </figure>
+          <div class="facts">
+            <div><strong>−3.3 °C</strong><p>with the fan on, against −1.6 °C with the fan off.</p></div>
+            <div><strong>−52 % CO₂</strong><p>with the fan on (1240 to 600 ppm), against −30 % with the fan off (1630 to 1140 ppm).</p></div>
+            <div><strong>600 m³/h</strong><p>measured on our prototype in free air. Once installed, the airflow is lower.</p></div>
+            <p class="small">One 30-minute test of each, on 16 December 2026, with outdoor air at about 4 °C. On a summer night the outdoor air is warmer, so expect a smaller difference. Results depend on the room and the weather.</p>
+          </div>
+        </div>
+        <div class="why" id="airflow">
+          <div>
+            <h3>How much air does it move in a real room?</h3>
+            <p>Our prototype moves 600 m³/h in free air, with nothing in its way. In a room, the installation and the air inlet slow the air down. We have not measured the installed airflow directly yet, but the CO₂ in our test gives an estimate.</p>
+            <p>The air in the room was renewed about <strong>3 times per hour with the fan on</strong>, against about once per hour with the fan off. The total airflow is therefore about 3 times the volume of the room, per hour.</p>
+            <p class="small">Estimate from one test of each. It assumes 420 ppm of CO₂ outdoors and nobody in the room; with people inside, the real airflow was higher. It includes natural air leaks, about 1 renewal per hour with the fan off.</p>
+          </div>
+          <table>
+            <thead><tr><th scope="col">If the room measures</th><th scope="col">Estimated total airflow</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">30 m³</th><td>about 90 m³/h</td></tr>
+              <tr><th scope="row">50 m³</th><td>about 150 m³/h</td></tr>
+              <tr><th scope="row">100 m³</th><td>about 300 m³/h</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="heading"><h2>Three parts that work together</h2></div>
+        <div class="parts">
+          <div><h3>Main unit</h3><p>Measures the indoor air, makes the decision and drives the fan, with a smooth one-second start and stop.</p></div>
+          <div><h3>Outdoor sensor</h3><p>Sends the outdoor temperature and humidity to the main unit by cable. If its data stops arriving, AUTO mode stops the fan.</p></div>
+          <div><h3>Wireless remote</h3><p>Shows the indoor and outdoor air and CO₂ on its screen. Choose On, Off or Auto, and one of three speeds: Quiet, Normal or Max.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section white" id="range">
+      <div class="wrap">
+        <div class="heading">
+          <h2>Find the size for your room</h2>
+          <p>Three planned sizes. Enter your room to get a first estimate.</p>
+        </div>
+        <div class="card sizer">
+          <div>
+            <div class="control"><label for="area">Floor area <output id="areaV" for="area"></output></label><input id="area" type="range" min="5" max="60" value="24"></div>
+            <div class="control"><label for="height">Ceiling height
+              <select id="height"><option value="2.3">2.3 m</option><option value="2.5" selected>2.5 m</option><option value="2.8">2.8 m</option><option value="3.2">3.2 m</option></select></label></div>
+          </div>
+          <div class="answer" aria-live="polite"><strong id="answerTitle"></strong><p class="muted" id="answerText"></p></div>
+        </div>
+        <div class="products" id="products"></div>
+        <p class="small" style="margin-top:20px;max-width:760px">This estimate renews the air in the room 3 times per hour. The right size also depends on the installation, the ducts and the rules that apply to your building. The capacities of the three sizes are design targets, not measurements, and may change.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="faq">
+          <div class="heading"><h2>Good to know</h2></div>
+          <details><summary>Is NAπ an air conditioner?</summary><p>No. It has no cooling circuit: it replaces indoor air with outdoor air. It works best when the outdoor air is cooler than your room, typically in the evening and at night, and it cannot cool the room below the outdoor temperature.</p></details>
+          <details><summary>What happens on a very hot day?</summary><p>If the outdoor air holds more heat than the indoor air, AUTO mode keeps the fan off. It starts the fan again when conditions improve.</p></details>
+          <details><summary>Can it run all night?</summary><p>Yes. There is no time limit in AUTO mode: the fan runs for as long as outdoor air helps. You can stop it at any time from the remote.</p></details>
+          <details><summary>Does a high CO₂ level start the fan?</summary><p>No. CO₂ is shown for information, and AUTO mode decides on heat only. If the air feels stuffy, switch the fan on from the remote.</p></details>
+          <details><summary>Can someone else's remote control my unit?</summary><p>Each main unit is paired with a single remote over an encrypted Bluetooth link, and ignores other devices.</p></details>
         </div>
       </div>
     </section>
@@ -537,85 +405,204 @@
 
   <footer class="site-footer" id="contact">
     <div class="wrap">
-      <div class="footer-grid">
+      <div class="columns">
         <div>
-          <div class="footer-brand">NA<span class="pi">π</span></div>
-          <div class="footer-copy">Natural Airflow Provider Inside<br>Designed for better indoor comfort.</div>
+          <svg class="logo" role="img" aria-label="NAπ"><use href="#logo"/></svg>
+          <p>Natural Airflow Provider Inside</p>
         </div>
         <div>
-          <div class="footer-title">Legal information</div>
-          <div class="footer-links">
-            <a href="mailto:contact@example.com?subject=Legal%20notice">Legal notice / Impressum</a>
-            <a href="mailto:contact@example.com?subject=Privacy%20policy">Privacy policy</a>
-            <a href="mailto:contact@example.com?subject=Cookie%20information">Cookie information</a>
-            <a href="mailto:contact@example.com?subject=Terms%20and%20conditions">Terms and conditions</a>
-          </div>
+          <h2>Contact</h2>
+          <p><a href="mailto:contact.napi@proton.ch">contact.napi@proton.ch</a><br>Switzerland</p>
         </div>
         <div>
-          <div class="footer-title">Contact</div>
-          <div class="footer-links">
-            <span>NAPI <em></em></span>
-            <a href="mailto:contact.napi@proton.ch">contact.napi@proton.ch</a>
-            <span>Switzerland</span>
-          </div>
+          <h2>Privacy</h2>
+          <p>This page sets no cookies and contains no trackers. Your settings stay in your browser.</p>
+          <!-- TODO before publishing: add the legal notice (name and postal address of the people responsible). -->
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>© <span id="year"></span> NAπ</span>
-        <span>Natural Airflow Provider Inside</span>
-      </div>
+      <p class="copyright">© <span id="year">2026</span> NAπ</p>
     </div>
   </footer>
 
   <script>
-    // Product capacities in m³/h. Update these values when the models are finalized.
-    const MODELS = [
-      { id: "S", name: "NAπ S", capacity: 60, description: "Compact airflow for smaller rooms and personal spaces." },
-      { id: "M", name: "NAπ M", capacity: 150, description: "Balanced airflow for everyday indoor ventilation." },
-      { id: "L", name: "NAπ L", capacity: 200, description: "Higher airflow capacity for larger spaces." }
-    ];
+    const $ = id => document.getElementById(id);
 
-    // Illustrative sizing assumptions; validate before using for engineering selection.
-    const CEILING_HEIGHT_M = 2.5;
-    const AIR_CHANGES_PER_HOUR = 3;
+    // ---------- AUTO mode simulator: same formula and limits as nap_main4.ino ----------
+    const START_ABOVE = 2.0;      // kJ/kg, AUTO_ON_DELTA
+    const CLOSE_BELOW = 1.0;      // kJ/kg, AUTO_OFF_DELTA
+    const REVERSE_STOP = 0.5;     // kJ/kg, AUTO_REVERSE_OFF
+    const PRESSURE_KPA = 101.3;
 
-    const slider = document.getElementById("roomSlider");
-
-    function updateRecommendation() {
-      const area = Number(slider.value);
-      const volume = area * CEILING_HEIGHT_M;
-      const targetAirflow = volume * AIR_CHANGES_PER_HOUR;
-
-      document.getElementById("roomValue").textContent = area;
-      document.getElementById("volumeValue").textContent = volume.toFixed(0);
-      document.getElementById("airValue").textContent = targetAirflow.toFixed(0);
-
-      const model = MODELS.find(item => item.capacity >= targetAirflow);
-      const selected = model || MODELS[MODELS.length - 1];
-
-      document.getElementById("productName").textContent = selected.name;
-      document.getElementById("capacityValue").textContent = selected.capacity;
-      document.getElementById("productDescription").textContent = model
-        ? selected.description
-        : "No current model fully meets this illustrative airflow target. NAπ L is the highest-capacity option in the range.";
-      document.getElementById("productStatus").textContent = model
-        ? "Recommended match for this estimate"
-        : "Highest-capacity option — target not met";
-
-      MODELS.forEach(item => {
-        document.getElementById("card" + item.id).classList.remove("active");
-        document.getElementById("indicator" + item.id).textContent = "";
-      });
-
-      document.getElementById("card" + selected.id).classList.add("active");
-      document.getElementById("indicator" + selected.id).textContent = model
-        ? "✓ RECOMMENDED FOR THIS ESTIMATE"
-        : "HIGHEST-CAPACITY OPTION";
+    function enthalpy(temp, humidity) {
+      const vapour = humidity / 100 * 0.61094 * Math.exp(17.625 * temp / (temp + 243.04));
+      const w = 0.622 * vapour / (PRESSURE_KPA - vapour);
+      return 1.006 * temp + w * (2501 + 1.86 * temp);
     }
 
-    slider.addEventListener("input", updateRecommendation);
-    document.getElementById("year").textContent = new Date().getFullYear();
-    updateRecommendation();
+    const inputs = ["inT", "inH", "outT", "outH"].map($);
+    const presets = [...document.querySelectorAll("[data-values]")];
+    const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+
+    function updateSimulator() {
+      const [inT, inH, outT, outH] = inputs.map(input => Number(input.value));
+      const indoor = enthalpy(inT, inH), outdoor = enthalpy(outT, outH), difference = indoor - outdoor;
+      setText("inTv", inT + " °C");
+      setText("inHv", inH + " %");
+      setText("outTv", outT + " °C");
+      setText("outHv", outH + " %");
+      setText("inE", indoor.toFixed(1) + " kJ/kg");
+      setText("outE", outdoor.toFixed(1) + " kJ/kg");
+
+      const starts = difference > START_ABOVE;
+      document.querySelector(".verdict").classList.toggle("on", starts);
+      setText("verdictTitle", starts ? "The fan starts" : "The fan stays off");
+      setText("difference", `Indoor − outdoor: ${difference.toFixed(1).replace("-", "−")} kJ/kg`);
+      setText("verdictText", starts ? "The indoor air holds clearly more heat, so replacing it with outdoor air removes heat from the room."
+        : difference > 0 ? `The indoor air holds only a little more heat. NAπ waits for a difference above ${START_ABOVE} kJ/kg.`
+        : "The outdoor air holds as much heat as the indoor air, or more. Bringing it in would not help.");
+      setText("running", "If it was already running: " + (
+        difference >= CLOSE_BELOW ? "it keeps running."
+        : difference >= -REVERSE_STOP ? "it stops once the heat in the outdoor air has fallen, then starts to rise again."
+        : "it stops."));
+      presets.forEach(button => button.setAttribute("aria-pressed", button.dataset.values === [inT, inH, outT, outH].join()));
+    }
+    inputs.forEach(input => input.addEventListener("input", updateSimulator));
+    presets.forEach(button => button.addEventListener("click", () => {
+      button.dataset.values.split(",").forEach((value, i) => inputs[i].value = value);
+      updateSimulator();
+    }));
+    updateSimulator();
+
+    // ---------- Test results: indoor temperature, one value per minute, tests of 16 December 2026 ----------
+    const SERIES = [
+      { name: "Fan off", color: "#d9660f", values: [24.8, 24.79, 24.7, 24.67, 24.62, 24.59, 24.59, 24.52, 24.42, 24.29, 24.2, 24.12, 24.03, 24.0, 23.93, 23.83, 23.8, 23.8, 23.8, 23.79, 23.75, 23.7, 23.67, 23.59, 23.51, 23.47, 23.42, 23.38, 23.32, 23.28, 23.22] },
+      { name: "Fan on", color: "#1f8a87", values: [24.78, 24.56, 24.33, 24.13, 23.89, 23.77, 23.67, 23.6, 23.43, 23.3, 23.22, 23.11, 23.0, 22.87, 22.81, 22.8, 22.75, 22.6, 22.48, 22.39, 22.32, 22.3, 22.23, 22.18, 22.06, 21.89, 21.78, 21.74, 21.7, 21.6, 21.5] }
+    ];
+    const LAST = SERIES[0].values.length - 1;
+    const LEFT = 34, RIGHT = 104;
+    const chart = $("chart");
+    let selected = null;
+
+    function svg(tag, attributes, parent, text) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const key in attributes) node.setAttribute(key, attributes[key]);
+      if (text !== undefined) node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+
+    function drawChart() {
+      const width = chart.clientWidth, height = width < 500 ? 280 : 340;
+      const top = 14, bottom = 44, low = 21, high = 25;
+      const x = minute => LEFT + minute / LAST * (width - LEFT - RIGHT);
+      const y = value => top + (high - value) / (high - low) * (height - top - bottom);
+      chart.replaceChildren();
+      const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, height, "aria-hidden": true }, chart);
+      for (let t = low; t <= high; t++) {
+        svg("line", { x1: LEFT, x2: x(LAST), y1: y(t), y2: y(t), stroke: "#e2e9e8" }, root);
+        svg("text", { x: LEFT - 10, y: y(t) + 4, "text-anchor": "end" }, root, t);
+      }
+      for (let m = 0; m <= LAST; m += 10) svg("text", { x: x(m), y: height - 23, "text-anchor": "middle" }, root, m);
+      svg("text", { x: (LEFT + x(LAST)) / 2, y: height - 4, "text-anchor": "middle" }, root, "Minutes");
+      if (selected !== null) svg("line", { x1: x(selected), x2: x(selected), y1: top, y2: height - bottom, stroke: "#7d8b95" }, root);
+      for (const s of SERIES) {
+        svg("polyline", { points: s.values.map((v, m) => `${x(m)},${y(v)}`).join(" "), fill: "none", stroke: s.color, "stroke-width": 2.5, "stroke-linejoin": "round" }, root);
+        const m = selected ?? LAST;
+        svg("circle", { cx: x(m), cy: y(s.values[m]), r: 5, fill: s.color, stroke: "#fff", "stroke-width": 2 }, root);
+        svg("text", { class: "end", x: x(LAST) + 12, y: y(s.values[LAST]) + 5 }, root, `${s.values[LAST].toFixed(1)}  ${s.name}`);
+      }
+      if (selected === null) return;
+      const tip = document.createElement("div");
+      tip.className = "tip";
+      const when = document.createElement("div");
+      when.className = "when";
+      when.textContent = `${selected} min`;
+      tip.append(when);
+      for (const s of SERIES) {
+        const row = document.createElement("div"), value = document.createElement("strong");
+        row.style.setProperty("--key", s.color);
+        value.textContent = `${s.values[selected].toFixed(1)} °C `;
+        row.append(value, s.name);
+        tip.append(row);
+      }
+      chart.append(tip);
+      const beside = x(selected) + 14;
+      tip.style.left = (beside + tip.offsetWidth > width ? x(selected) - tip.offsetWidth - 14 : beside) + "px";
+    }
+    function select(minute) {
+      const next = minute === null ? null : Math.max(0, Math.min(LAST, minute));
+      if (next !== selected) { selected = next; drawChart(); }
+    }
+    function pick(event) {
+      const box = chart.getBoundingClientRect();
+      select(Math.round((event.clientX - box.left - LEFT) / (box.width - LEFT - RIGHT) * LAST));
+    }
+    chart.addEventListener("pointermove", pick);
+    chart.addEventListener("pointerdown", pick);
+    chart.addEventListener("pointerleave", () => select(null));
+    chart.addEventListener("blur", () => select(null));
+    chart.addEventListener("keydown", event => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      select(selected === null ? (step > 0 ? 0 : LAST) : selected + step);
+    });
+    let drawnWidth = 0;
+    new ResizeObserver(() => {
+      if (chart.clientWidth !== drawnWidth) { drawnWidth = chart.clientWidth; drawChart(); }
+    }).observe(chart);
+    for (let m = 0; m <= LAST; m += 5) {
+      const row = $("chartTable").insertRow();
+      [`${m} min`, ...SERIES.map(s => s.values[m].toFixed(1) + " °C")].forEach(text => row.insertCell().textContent = text);
+    }
+
+    // ---------- Sizing ----------
+    // Planned capacities in m³/h: update them here when the models are final.
+    const MODELS = [
+      { name: "NAπ S", capacity: 60, text: "For small rooms and personal spaces." },
+      { name: "NAπ M", capacity: 150, text: "For bedrooms and everyday living spaces." },
+      { name: "NAπ L", capacity: 200, text: "For larger rooms." }
+    ];
+    const AIR_CHANGES_PER_HOUR = 3;
+
+    const cards = MODELS.map(model => {
+      const card = document.createElement("article");
+      card.className = "product";
+      const add = (tag, className, text) => {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = text;
+        card.append(node);
+        return node;
+      };
+      add("h3", "", model.name);
+      add("div", "capacity", `${model.capacity} m³/h`);
+      add("p", "", model.text);
+      const match = add("p", "match", "");
+      $("products").append(card);
+      return { card, match };
+    });
+
+    function updateSize() {
+      const area = Number($("area").value), height = Number($("height").value);
+      const target = Math.round(area * height * AIR_CHANGES_PER_HOUR);
+      const choice = MODELS.findIndex(model => model.capacity >= target);
+      const largest = MODELS[MODELS.length - 1];
+      setText("areaV", `${area} m²`);
+      setText("answerTitle", choice >= 0 ? MODELS[choice].name : "Larger than one unit");
+      setText("answerText", `Your room needs about ${target} m³/h. ` + (choice >= 0
+        ? `${MODELS[choice].name} moves up to ${MODELS[choice].capacity} m³/h.`
+        : `That is more than our largest model, ${largest.name}, at ${largest.capacity} m³/h. Contact us to talk about your room.`));
+      cards.forEach(({ card, match }, i) => {
+        card.classList.toggle("active", i === choice);
+        match.textContent = i === choice ? "✓ Fits your room" : "";
+      });
+    }
+    $("area").addEventListener("input", updateSize);
+    $("height").addEventListener("change", updateSize);
+    updateSize();
+
+    $("year").textContent = new Date().getFullYear();
   </script>
 </body>
 </html>
